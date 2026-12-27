@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/swe-ayush/NimbusFS/actions/workflows/ci.yml/badge.svg)](https://github.com/swe-ayush/NimbusFS/actions/workflows/ci.yml)
 
-An LVM-inspired storage pool that grows itself, written in Go.
+LVM-inspired storage pool simulator in Go that grows itself: REST, gRPC and SQLite.
 
 Disks are pooled into a volume group, and users request logical volumes from it over a REST API. When space runs low, the orchestrator adds another disk to the pool automatically.
 
