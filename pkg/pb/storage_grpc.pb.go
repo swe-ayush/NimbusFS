@@ -21,6 +21,8 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	StorageService_CreateVolume_FullMethodName        = "/pb.StorageService/CreateVolume"
 	StorageService_CreateLogicalVolume_FullMethodName = "/pb.StorageService/CreateLogicalVolume"
+	StorageService_ListLogicalVolumes_FullMethodName  = "/pb.StorageService/ListLogicalVolumes"
+	StorageService_DeleteLogicalVolume_FullMethodName = "/pb.StorageService/DeleteLogicalVolume"
 	StorageService_GetStats_FullMethodName            = "/pb.StorageService/GetStats"
 )
 
@@ -30,6 +32,8 @@ const (
 type StorageServiceClient interface {
 	CreateVolume(ctx context.Context, in *CreateVolumeRequest, opts ...grpc.CallOption) (*CreateVolumeResponse, error)
 	CreateLogicalVolume(ctx context.Context, in *CreateLogicalVolumeRequest, opts ...grpc.CallOption) (*CreateLogicalVolumeResponse, error)
+	ListLogicalVolumes(ctx context.Context, in *ListLogicalVolumesRequest, opts ...grpc.CallOption) (*ListLogicalVolumesResponse, error)
+	DeleteLogicalVolume(ctx context.Context, in *DeleteLogicalVolumeRequest, opts ...grpc.CallOption) (*DeleteLogicalVolumeResponse, error)
 	GetStats(ctx context.Context, in *GetsStatsRequest, opts ...grpc.CallOption) (*GetsStatsResponse, error)
 }
 
@@ -61,6 +65,26 @@ func (c *storageServiceClient) CreateLogicalVolume(ctx context.Context, in *Crea
 	return out, nil
 }
 
+func (c *storageServiceClient) ListLogicalVolumes(ctx context.Context, in *ListLogicalVolumesRequest, opts ...grpc.CallOption) (*ListLogicalVolumesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListLogicalVolumesResponse)
+	err := c.cc.Invoke(ctx, StorageService_ListLogicalVolumes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *storageServiceClient) DeleteLogicalVolume(ctx context.Context, in *DeleteLogicalVolumeRequest, opts ...grpc.CallOption) (*DeleteLogicalVolumeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteLogicalVolumeResponse)
+	err := c.cc.Invoke(ctx, StorageService_DeleteLogicalVolume_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *storageServiceClient) GetStats(ctx context.Context, in *GetsStatsRequest, opts ...grpc.CallOption) (*GetsStatsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetsStatsResponse)
@@ -77,6 +101,8 @@ func (c *storageServiceClient) GetStats(ctx context.Context, in *GetsStatsReques
 type StorageServiceServer interface {
 	CreateVolume(context.Context, *CreateVolumeRequest) (*CreateVolumeResponse, error)
 	CreateLogicalVolume(context.Context, *CreateLogicalVolumeRequest) (*CreateLogicalVolumeResponse, error)
+	ListLogicalVolumes(context.Context, *ListLogicalVolumesRequest) (*ListLogicalVolumesResponse, error)
+	DeleteLogicalVolume(context.Context, *DeleteLogicalVolumeRequest) (*DeleteLogicalVolumeResponse, error)
 	GetStats(context.Context, *GetsStatsRequest) (*GetsStatsResponse, error)
 	mustEmbedUnimplementedStorageServiceServer()
 }
@@ -93,6 +119,12 @@ func (UnimplementedStorageServiceServer) CreateVolume(context.Context, *CreateVo
 }
 func (UnimplementedStorageServiceServer) CreateLogicalVolume(context.Context, *CreateLogicalVolumeRequest) (*CreateLogicalVolumeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateLogicalVolume not implemented")
+}
+func (UnimplementedStorageServiceServer) ListLogicalVolumes(context.Context, *ListLogicalVolumesRequest) (*ListLogicalVolumesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLogicalVolumes not implemented")
+}
+func (UnimplementedStorageServiceServer) DeleteLogicalVolume(context.Context, *DeleteLogicalVolumeRequest) (*DeleteLogicalVolumeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteLogicalVolume not implemented")
 }
 func (UnimplementedStorageServiceServer) GetStats(context.Context, *GetsStatsRequest) (*GetsStatsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetStats not implemented")
@@ -154,6 +186,42 @@ func _StorageService_CreateLogicalVolume_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _StorageService_ListLogicalVolumes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListLogicalVolumesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StorageServiceServer).ListLogicalVolumes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StorageService_ListLogicalVolumes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StorageServiceServer).ListLogicalVolumes(ctx, req.(*ListLogicalVolumesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _StorageService_DeleteLogicalVolume_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteLogicalVolumeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StorageServiceServer).DeleteLogicalVolume(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StorageService_DeleteLogicalVolume_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StorageServiceServer).DeleteLogicalVolume(ctx, req.(*DeleteLogicalVolumeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _StorageService_GetStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetsStatsRequest)
 	if err := dec(in); err != nil {
@@ -186,6 +254,14 @@ var StorageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateLogicalVolume",
 			Handler:    _StorageService_CreateLogicalVolume_Handler,
+		},
+		{
+			MethodName: "ListLogicalVolumes",
+			Handler:    _StorageService_ListLogicalVolumes_Handler,
+		},
+		{
+			MethodName: "DeleteLogicalVolume",
+			Handler:    _StorageService_DeleteLogicalVolume_Handler,
 		},
 		{
 			MethodName: "GetStats",

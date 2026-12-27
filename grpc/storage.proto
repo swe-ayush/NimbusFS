@@ -7,6 +7,8 @@ option go_package = "github.com/swe-ayush/nimbusfs/pkg/pb";
 service StorageService{
     rpc CreateVolume (CreateVolumeRequest) returns (CreateVolumeResponse);
     rpc CreateLogicalVolume (CreateLogicalVolumeRequest) returns (CreateLogicalVolumeResponse);
+    rpc ListLogicalVolumes (ListLogicalVolumesRequest) returns (ListLogicalVolumesResponse);
+    rpc DeleteLogicalVolume (DeleteLogicalVolumeRequest) returns (DeleteLogicalVolumeResponse);
     rpc GetStats(GetsStatsRequest) returns (GetsStatsResponse);
 }
 
@@ -40,3 +42,22 @@ message GetsStatsResponse {
     double total_space_gb = 2;
     double free_space_gb = 3;
 }
+
+message LogicalVolume {
+    string volume_id = 1;
+    string volume_name = 2;
+    double size_gb = 3;
+    string path = 4;
+}
+
+message ListLogicalVolumesRequest {}
+
+message ListLogicalVolumesResponse {
+    repeated LogicalVolume volumes = 1;
+}
+
+message DeleteLogicalVolumeRequest {
+    string volume_id = 1;
+}
+
+message DeleteLogicalVolumeResponse {}

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Run gofmt on:"; echo "$unformatted"; exit 1; fi
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: Volumes survive a node restart
+        run: |
+          curl -sf --retry 20 --retry-delay 1 --retry-all-errors localhost:8080/api/volumes
+          curl -sf -X POST localhost:8080/api/volumes -d '{"volume_id":"vol-1","volume_name":"db","size_gb":1.7}'
+          docker compose up --detach --force-recreate node-agent
+          curl -sf --retry 20 --retry-delay 1 --retry-all-errors localhost:8080/api/volumes | grep vol-1
+      - if: failure()
+        run: docker compose logs

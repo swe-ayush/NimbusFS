@@ -71,7 +71,7 @@ func (o *ClusterOrchestrator) checkPoolCapacity(ctx context.Context) {
 	}
 
 	freePercent := (stats.FreeSpaceGb / stats.TotalSpaceGb) * 100
-	log.Printf("[POOL UPDATE] Volume Group: %s | Total: %.2f GB | Free: %.2f GB (%.2f%% free)",
+	log.Printf("[POOL UPDATE] Node: %s | Total: %.2f GB | Free: %.2f GB (%.2f%% free)",
 		stats.NodeId, stats.TotalSpaceGb, stats.FreeSpaceGb, freePercent)
 
 	if freePercent <= lowSpacePercent {
@@ -84,15 +84,27 @@ func (o *ClusterOrchestrator) checkPoolCapacity(ctx context.Context) {
 // doesn't fit. The monitor alone can't cover that case: a pool can sit above the
 // threshold and still be too small for one large request.
 func (o *ClusterOrchestrator) AllocateVolume(ctx context.Context, req *pb.CreateLogicalVolumeRequest) (*pb.CreateLogicalVolumeResponse, error) {
-	resp, err := o.storageClient.CreateLogicalVolume(ctx, req)
-	if status.Code(err) != codes.ResourceExhausted {
-		return resp, err
+	// A loop, because another request can take the new space before we do. It
+	// ends when the volume fits, the pool hits its limit, or ctx expires.
+	for {
+		resp, err := o.storageClient.CreateLogicalVolume(ctx, req)
+		if status.Code(err) != codes.ResourceExhausted {
+			return resp, err
+		}
+		if err := o.ensureFree(ctx, req.GetSizeGb()); err != nil {
+			return nil, err
+		}
 	}
+}
 
-	if err := o.ensureFree(ctx, req.GetSizeGb()); err != nil {
-		return nil, err
-	}
-	return o.storageClient.CreateLogicalVolume(ctx, req)
+func (o *ClusterOrchestrator) ListVolumes(ctx context.Context) ([]*pb.LogicalVolume, error) {
+	resp, err := o.storageClient.ListLogicalVolumes(ctx, &pb.ListLogicalVolumesRequest{})
+	return resp.GetVolumes(), err
+}
+
+func (o *ClusterOrchestrator) DeleteVolume(ctx context.Context, id string) error {
+	_, err := o.storageClient.DeleteLogicalVolume(ctx, &pb.DeleteLogicalVolumeRequest{VolumeId: id})
+	return err
 }
 
 // ensureFree expands the pool, in whole steps, until neededGB is free.

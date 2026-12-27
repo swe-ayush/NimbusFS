@@ -1,6 +1,7 @@
-// Package store persists control-plane state: the node inventory and the volume
-// table. This records intent. What actually exists on a node is found by asking
-// the node, which is why there's a reconciler.
+// Package store persists NimbusFS state in tables for nodes, volumes and
+// idempotency keys. Each node agent keeps its own database and uses the volume
+// table to remember its allocations across restarts. The node and idempotency
+// tables are for a future multi-node control plane and aren't used yet.
 package store
 
 import (

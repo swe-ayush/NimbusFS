@@ -1,37 +1,27 @@
 package services
 
-import (
-	"context"
-	"sync"
-
-	"github.com/swe-ayush/nimbusfs/pkg/pb"
-)
+import "sync"
 
 type PhysicalVolume struct {
-	ID       string `json:"id"`
-	FilePath string `json:"file_path"` 
-	SizeGB   float64 `json:"size_gb"`
+	ID        string
+	FilePath  string
+	SizeBytes int64
 }
 
 type VirtualLogicalVolume struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	SizeGB float64 `json:"size_gb"`
-	Path   string `json:"path"` 
+	ID        string
+	Name      string
+	SizeBytes int64
+	Path      string
 }
 
+// VirtualVolumeGroup counts in whole bytes, so totals stay exact however many
+// volumes come and go. Sizes are converted to GB only at the gRPC boundary.
 type VirtualVolumeGroup struct {
 	mu             sync.RWMutex
-	Name           string                            `json:"name"`
-	TotalCapacity  float64                            `json:"total_capacity_gb"`
-	AllocatedSpace float64                            `json:"allocated_space_gb"`
-	PhysicalDisks  map[string]PhysicalVolume         `json:"physical_disks"`
-	LogicalVolumes map[string]*VirtualLogicalVolume  `json:"logical_volumes"`
-}
-
-// StorageManager defines what a single Storage Node Agent can do locally
-type StorageManager interface {
-	ExtendVolumeGroup(diskPath string, sizeGB float64) error
-	CreateLogicalVolume(ctx context.Context, req *pb.CreateLogicalVolumeRequest) (*pb.CreateLogicalVolumeResponse, error)
-	GetCapacity() (total float64, free float64)
+	Name           string
+	TotalBytes     int64
+	AllocatedBytes int64
+	PhysicalDisks  map[string]PhysicalVolume
+	LogicalVolumes map[string]*VirtualLogicalVolume
 }

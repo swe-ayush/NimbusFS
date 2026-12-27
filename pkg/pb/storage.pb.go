@@ -349,6 +349,234 @@ func (x *GetsStatsResponse) GetFreeSpaceGb() float64 {
 	return 0
 }
 
+type LogicalVolume struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VolumeId      string                 `protobuf:"bytes,1,opt,name=volume_id,json=volumeId,proto3" json:"volume_id,omitempty"`
+	VolumeName    string                 `protobuf:"bytes,2,opt,name=volume_name,json=volumeName,proto3" json:"volume_name,omitempty"`
+	SizeGb        float64                `protobuf:"fixed64,3,opt,name=size_gb,json=sizeGb,proto3" json:"size_gb,omitempty"`
+	Path          string                 `protobuf:"bytes,4,opt,name=path,proto3" json:"path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogicalVolume) Reset() {
+	*x = LogicalVolume{}
+	mi := &file_grpc_storage_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogicalVolume) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogicalVolume) ProtoMessage() {}
+
+func (x *LogicalVolume) ProtoReflect() protoreflect.Message {
+	mi := &file_grpc_storage_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogicalVolume.ProtoReflect.Descriptor instead.
+func (*LogicalVolume) Descriptor() ([]byte, []int) {
+	return file_grpc_storage_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *LogicalVolume) GetVolumeId() string {
+	if x != nil {
+		return x.VolumeId
+	}
+	return ""
+}
+
+func (x *LogicalVolume) GetVolumeName() string {
+	if x != nil {
+		return x.VolumeName
+	}
+	return ""
+}
+
+func (x *LogicalVolume) GetSizeGb() float64 {
+	if x != nil {
+		return x.SizeGb
+	}
+	return 0
+}
+
+func (x *LogicalVolume) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+type ListLogicalVolumesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLogicalVolumesRequest) Reset() {
+	*x = ListLogicalVolumesRequest{}
+	mi := &file_grpc_storage_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLogicalVolumesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLogicalVolumesRequest) ProtoMessage() {}
+
+func (x *ListLogicalVolumesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_grpc_storage_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLogicalVolumesRequest.ProtoReflect.Descriptor instead.
+func (*ListLogicalVolumesRequest) Descriptor() ([]byte, []int) {
+	return file_grpc_storage_proto_rawDescGZIP(), []int{7}
+}
+
+type ListLogicalVolumesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Volumes       []*LogicalVolume       `protobuf:"bytes,1,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLogicalVolumesResponse) Reset() {
+	*x = ListLogicalVolumesResponse{}
+	mi := &file_grpc_storage_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLogicalVolumesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLogicalVolumesResponse) ProtoMessage() {}
+
+func (x *ListLogicalVolumesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_grpc_storage_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLogicalVolumesResponse.ProtoReflect.Descriptor instead.
+func (*ListLogicalVolumesResponse) Descriptor() ([]byte, []int) {
+	return file_grpc_storage_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ListLogicalVolumesResponse) GetVolumes() []*LogicalVolume {
+	if x != nil {
+		return x.Volumes
+	}
+	return nil
+}
+
+type DeleteLogicalVolumeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VolumeId      string                 `protobuf:"bytes,1,opt,name=volume_id,json=volumeId,proto3" json:"volume_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteLogicalVolumeRequest) Reset() {
+	*x = DeleteLogicalVolumeRequest{}
+	mi := &file_grpc_storage_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteLogicalVolumeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteLogicalVolumeRequest) ProtoMessage() {}
+
+func (x *DeleteLogicalVolumeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_grpc_storage_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteLogicalVolumeRequest.ProtoReflect.Descriptor instead.
+func (*DeleteLogicalVolumeRequest) Descriptor() ([]byte, []int) {
+	return file_grpc_storage_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DeleteLogicalVolumeRequest) GetVolumeId() string {
+	if x != nil {
+		return x.VolumeId
+	}
+	return ""
+}
+
+type DeleteLogicalVolumeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteLogicalVolumeResponse) Reset() {
+	*x = DeleteLogicalVolumeResponse{}
+	mi := &file_grpc_storage_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteLogicalVolumeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteLogicalVolumeResponse) ProtoMessage() {}
+
+func (x *DeleteLogicalVolumeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_grpc_storage_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteLogicalVolumeResponse.ProtoReflect.Descriptor instead.
+func (*DeleteLogicalVolumeResponse) Descriptor() ([]byte, []int) {
+	return file_grpc_storage_proto_rawDescGZIP(), []int{10}
+}
+
 var File_grpc_storage_proto protoreflect.FileDescriptor
 
 const file_grpc_storage_proto_rawDesc = "" +
@@ -374,10 +602,24 @@ const file_grpc_storage_proto_rawDesc = "" +
 	"\x11GetsStatsResponse\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12$\n" +
 	"\x0etotal_space_gb\x18\x02 \x01(\x01R\ftotalSpaceGb\x12\"\n" +
-	"\rfree_space_gb\x18\x03 \x01(\x01R\vfreeSpaceGb2\xe4\x01\n" +
+	"\rfree_space_gb\x18\x03 \x01(\x01R\vfreeSpaceGb\"z\n" +
+	"\rLogicalVolume\x12\x1b\n" +
+	"\tvolume_id\x18\x01 \x01(\tR\bvolumeId\x12\x1f\n" +
+	"\vvolume_name\x18\x02 \x01(\tR\n" +
+	"volumeName\x12\x17\n" +
+	"\asize_gb\x18\x03 \x01(\x01R\x06sizeGb\x12\x12\n" +
+	"\x04path\x18\x04 \x01(\tR\x04path\"\x1b\n" +
+	"\x19ListLogicalVolumesRequest\"I\n" +
+	"\x1aListLogicalVolumesResponse\x12+\n" +
+	"\avolumes\x18\x01 \x03(\v2\x11.pb.LogicalVolumeR\avolumes\"9\n" +
+	"\x1aDeleteLogicalVolumeRequest\x12\x1b\n" +
+	"\tvolume_id\x18\x01 \x01(\tR\bvolumeId\"\x1d\n" +
+	"\x1bDeleteLogicalVolumeResponse2\x91\x03\n" +
 	"\x0eStorageService\x12A\n" +
 	"\fCreateVolume\x12\x17.pb.CreateVolumeRequest\x1a\x18.pb.CreateVolumeResponse\x12V\n" +
-	"\x13CreateLogicalVolume\x12\x1e.pb.CreateLogicalVolumeRequest\x1a\x1f.pb.CreateLogicalVolumeResponse\x127\n" +
+	"\x13CreateLogicalVolume\x12\x1e.pb.CreateLogicalVolumeRequest\x1a\x1f.pb.CreateLogicalVolumeResponse\x12S\n" +
+	"\x12ListLogicalVolumes\x12\x1d.pb.ListLogicalVolumesRequest\x1a\x1e.pb.ListLogicalVolumesResponse\x12V\n" +
+	"\x13DeleteLogicalVolume\x12\x1e.pb.DeleteLogicalVolumeRequest\x1a\x1f.pb.DeleteLogicalVolumeResponse\x127\n" +
 	"\bGetStats\x12\x14.pb.GetsStatsRequest\x1a\x15.pb.GetsStatsResponseB&Z$github.com/swe-ayush/nimbusfs/pkg/pbb\x06proto3"
 
 var (
@@ -392,7 +634,7 @@ func file_grpc_storage_proto_rawDescGZIP() []byte {
 	return file_grpc_storage_proto_rawDescData
 }
 
-var file_grpc_storage_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_grpc_storage_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_grpc_storage_proto_goTypes = []any{
 	(*CreateVolumeRequest)(nil),         // 0: pb.CreateVolumeRequest
 	(*CreateVolumeResponse)(nil),        // 1: pb.CreateVolumeResponse
@@ -400,19 +642,29 @@ var file_grpc_storage_proto_goTypes = []any{
 	(*CreateLogicalVolumeResponse)(nil), // 3: pb.CreateLogicalVolumeResponse
 	(*GetsStatsRequest)(nil),            // 4: pb.GetsStatsRequest
 	(*GetsStatsResponse)(nil),           // 5: pb.GetsStatsResponse
+	(*LogicalVolume)(nil),               // 6: pb.LogicalVolume
+	(*ListLogicalVolumesRequest)(nil),   // 7: pb.ListLogicalVolumesRequest
+	(*ListLogicalVolumesResponse)(nil),  // 8: pb.ListLogicalVolumesResponse
+	(*DeleteLogicalVolumeRequest)(nil),  // 9: pb.DeleteLogicalVolumeRequest
+	(*DeleteLogicalVolumeResponse)(nil), // 10: pb.DeleteLogicalVolumeResponse
 }
 var file_grpc_storage_proto_depIdxs = []int32{
-	0, // 0: pb.StorageService.CreateVolume:input_type -> pb.CreateVolumeRequest
-	2, // 1: pb.StorageService.CreateLogicalVolume:input_type -> pb.CreateLogicalVolumeRequest
-	4, // 2: pb.StorageService.GetStats:input_type -> pb.GetsStatsRequest
-	1, // 3: pb.StorageService.CreateVolume:output_type -> pb.CreateVolumeResponse
-	3, // 4: pb.StorageService.CreateLogicalVolume:output_type -> pb.CreateLogicalVolumeResponse
-	5, // 5: pb.StorageService.GetStats:output_type -> pb.GetsStatsResponse
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	6,  // 0: pb.ListLogicalVolumesResponse.volumes:type_name -> pb.LogicalVolume
+	0,  // 1: pb.StorageService.CreateVolume:input_type -> pb.CreateVolumeRequest
+	2,  // 2: pb.StorageService.CreateLogicalVolume:input_type -> pb.CreateLogicalVolumeRequest
+	7,  // 3: pb.StorageService.ListLogicalVolumes:input_type -> pb.ListLogicalVolumesRequest
+	9,  // 4: pb.StorageService.DeleteLogicalVolume:input_type -> pb.DeleteLogicalVolumeRequest
+	4,  // 5: pb.StorageService.GetStats:input_type -> pb.GetsStatsRequest
+	1,  // 6: pb.StorageService.CreateVolume:output_type -> pb.CreateVolumeResponse
+	3,  // 7: pb.StorageService.CreateLogicalVolume:output_type -> pb.CreateLogicalVolumeResponse
+	8,  // 8: pb.StorageService.ListLogicalVolumes:output_type -> pb.ListLogicalVolumesResponse
+	10, // 9: pb.StorageService.DeleteLogicalVolume:output_type -> pb.DeleteLogicalVolumeResponse
+	5,  // 10: pb.StorageService.GetStats:output_type -> pb.GetsStatsResponse
+	6,  // [6:11] is the sub-list for method output_type
+	1,  // [1:6] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_grpc_storage_proto_init() }
@@ -426,7 +678,7 @@ func file_grpc_storage_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_grpc_storage_proto_rawDesc), len(file_grpc_storage_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
