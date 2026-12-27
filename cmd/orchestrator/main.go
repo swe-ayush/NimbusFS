@@ -3,15 +3,17 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/swe-ayush/nimbusfs/pkg/pb"
 	"github.com/swe-ayush/nimbusfs/services"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 )
 type UserVolumeRequest struct {
 	VolumeID   string  `json:"volume_id"`
@@ -21,7 +23,11 @@ type UserVolumeRequest struct {
 
 func main() {
 	log.Println("Orchestrating Nimbus...")
-	conn, err := grpc.Dial("localhost:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	nodeAddr := os.Getenv("NODE_ADDR")
+	if nodeAddr == "" {
+		nodeAddr = "localhost:50051"
+	}
+	conn, err := grpc.NewClient(nodeAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil{
 		log.Fatalf("Orchestrator failed to connect to Storage pool : %v", err)
 	}
@@ -33,22 +39,50 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	log.Println("Orchestrator successfully attached to storage node pipeline.")
+	log.Printf("Orchestrator using storage node at %s", nodeAddr)
 	
 	orchestratorMonitor.StartCapacityMonitor(ctx, 5*time.Second)
 
 	// keeps daemon running
 	// select {}
 
-	http.HandleFunc("/api/volumes", handleCreateLogicalVolume(storageClient))
-	log.Println("Control Plane API Gateway online on HTTP port :8080")
-	if err := http.ListenAndServe(":8080", nil); err != nil {
+	http.HandleFunc("/api/volumes", handleCreateLogicalVolume(orchestratorMonitor))
+	httpAddr := os.Getenv("HTTP_ADDR")
+	if httpAddr == "" {
+		httpAddr = ":8080"
+	}
+	log.Printf("Control Plane API Gateway listening on %s", httpAddr)
+	if err := http.ListenAndServe(httpAddr, nil); err != nil {
 		log.Fatalf("HTTP Gateway failed to launch: %v", err)
 	}
 
 }
 
-func handleCreateLogicalVolume(client pb.StorageServiceClient) http.HandlerFunc {
+func writeJSON(w http.ResponseWriter, code int, body any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(body)
+}
+
+// httpStatus maps the storage node's gRPC status to an HTTP one.
+func httpStatus(err error) int {
+	switch status.Code(err) {
+	case codes.InvalidArgument:
+		return http.StatusBadRequest
+	case codes.AlreadyExists:
+		return http.StatusConflict
+	case codes.ResourceExhausted:
+		return http.StatusInsufficientStorage
+	case codes.Unavailable:
+		return http.StatusServiceUnavailable
+	case codes.DeadlineExceeded:
+		return http.StatusGatewayTimeout
+	default:
+		return http.StatusInternalServerError
+	}
+}
+
+func handleCreateLogicalVolume(orchestrator *services.ClusterOrchestrator) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "Method Not Allowed. Use POST.", http.StatusMethodNotAllowed)
@@ -61,67 +95,31 @@ func handleCreateLogicalVolume(client pb.StorageServiceClient) http.HandlerFunc 
 			return
 		}
 
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
 
-		stats, err := client.GetStats(ctx, &pb.GetsStatsRequest{})
-		if err != nil {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusInternalServerError)
-			json.NewEncoder(w).Encode(map[string]string{
-				"status": "failed",
-				"error":  fmt.Sprintf("Failed to fetch node metrics for validation: %v", err),
-			})
-			return
-		}
+		log.Printf("[API HIT] Allocation requested for %q (%q) requiring %.2f GB", req.VolumeID, req.VolumeName, req.SizeGB)
 
-		log.Printf("[API HIT] Allocation requested for '%s' (%s) requiring %.2f GB", req.VolumeID, req.VolumeName, req.SizeGB)
-
-		if req.SizeGB > stats.GetFreeSpaceGb() {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusInsufficientStorage)
-			json.NewEncoder(w).Encode(map[string]string{
-				"status": "denied",
-				"error":  fmt.Sprintf("Requested allocation (%.2f GB) exceeds available pool limits (%.2f GB available)", req.SizeGB, stats.GetFreeSpaceGb()),
-			})
-			return
-		}
-
-		nodeResponse, err := client.CreateLogicalVolume(ctx, &pb.CreateLogicalVolumeRequest{
+		resp, err := orchestrator.AllocateVolume(ctx, &pb.CreateLogicalVolumeRequest{
 			VolumeId:   req.VolumeID,
 			VolumeName: req.VolumeName,
 			SizeGb:     req.SizeGB,
 		})
-
 		if err != nil {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusInternalServerError)
-			json.NewEncoder(w).Encode(map[string]string{
+			writeJSON(w, httpStatus(err), map[string]string{
 				"status": "failed",
-				"error":  fmt.Sprintf("RPC network communication failure during provisioning: %v", err),
+				"error":  status.Convert(err).Message(),
 			})
 			return
 		}
 
-		if !nodeResponse.GetSuccess() {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusConflict)
-			json.NewEncoder(w).Encode(map[string]string{
-				"status": "failed",
-				"error":  nodeResponse.GetMessage(),
-			})
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"status":      "success_allocated",
-			"id":          req.VolumeID,
-			"name":        req.VolumeName,
+		writeJSON(w, http.StatusCreated, map[string]any{
+			"status":       "success_allocated",
+			"id":           req.VolumeID,
+			"name":         req.VolumeName,
 			"allocated_gb": req.SizeGB,
-			"device_path": nodeResponse.GetPath(),
-			"node_message": nodeResponse.GetMessage(),
+			"device_path":  resp.GetPath(),
+			"node_message": resp.GetMessage(),
 		})
 	}
 }

@@ -20,9 +20,14 @@ var ctx = context.Background()
 func main(){
 	fmt.Println("Starting NimbusFS Storage pool...")
 
+	redisAddr := os.Getenv("REDIS_ADDR")
+	if redisAddr == "" {
+		redisAddr = "localhost:6379"
+	}
+
 	// use redis ATOMIC INCR to name nodes
 	rdb := redis.NewClient(&redis.Options{
-								Addr: "localhost:6379",
+								Addr: redisAddr,
 								Password: "",
 								DB: 0,
 							})
@@ -30,7 +35,6 @@ func main(){
 	if err != nil {
 		log.Fatalf("Redis failed : %v", err)
 	}
-	// TODO : as soon as redis increments, push a new disk to the pool, update the pool.
 	nodeID := fmt.Sprintf("node_%02d", nodeNum)
 	fmt.Printf("Redis verified Identity, Storage Agent is running as %s\n", nodeID)
 

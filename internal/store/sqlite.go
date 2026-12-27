@@ -366,9 +366,11 @@ GROUP BY node_id`
 // idempotency
 
 func (s *SQLite) GetIdempotentVolume(ctx context.Context, key string) (Volume, error) {
+	// A subquery rather than a JOIN: both tables have volume_id and created_at,
+	// so the unqualified names in volumeColumns would be ambiguous.
 	const q = `SELECT ` + volumeColumns + `
-FROM volumes v JOIN idempotency i ON i.volume_id = v.volume_id
-WHERE i.key = ?`
+FROM volumes
+WHERE volume_id = (SELECT volume_id FROM idempotency WHERE key = ?)`
 
 	v, err := scanVolume(s.db.QueryRowContext(ctx, q, key))
 	if errors.Is(err, sql.ErrNoRows) {
